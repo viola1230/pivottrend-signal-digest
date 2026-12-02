@@ -1,0 +1,28 @@
+# Secrets and local configuration
+config.yaml
+.env
+.env.*
+*.session
+*.session-journal
+
+# Runtime data and generated output
+data/
+out/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.PDF
+*.pdf
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/

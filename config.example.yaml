@@ -1,0 +1,66 @@
+# Copy to config.yaml and edit. Relative paths are relative to this file.
+language: zh            # zh (default) | en
+timezone: Asia/Shanghai # digest timestamps; book times are converted from HKT (UTC+8)
+
+paths:
+  pdf_dir: data/pdf           # Telegram downloads land here (also the manual drop folder)
+  text_dir: data/text         # pdftotext output of *_signals.PDF
+  db: data/pivottrend.sqlite
+  state: data/state.json      # previous digest state, for change detection
+  output_dir: out             # latest.html, digest_<stamp>.html/.json, digest_latest.json, charts_<stamp>/
+  cache_dir: data/cache       # Yahoo daily bars for ADR22
+
+telegram:
+  # Your own credentials from https://my.telegram.org -> API development tools.
+  # Prefer env vars TG_API_ID / TG_API_HASH / TG_PHONE so secrets stay out of this file.
+  api_id: null
+  api_hash: null
+  phone: null                 # e.g. "+15551234567"
+  session: data/tg.session    # created by `tg_pull.py --login`; keep private
+  group: "PivotTrend Live"    # group title or numeric id; you must already be a member
+
+ingest:
+  retain_days: 3              # used only when PURGE_PDFS=1 explicitly enables deletion
+
+# Watchlist: bare tickers match every exchange (NVDA -> NASDAQ:NVDA, and with
+# include_tokens also OKX:NVDAUSDT.P). Use aliases to pin exact book symbols.
+watchlist:
+  - QQQ
+  - NVDA
+  - symbol: BTC
+    aliases: [BINANCE:BTCUSDT]
+  - symbol: XAU
+    aliases: [CAPITALCOM:XAUUSD, OKX:XAUUSDT.P]
+  # - SZSE:300502             # exchange-qualified symbols are used as-is
+  # - TSE:6971                # TSE = Japanese stock, KRX = Korean stock
+
+# Optional: tickers you hold (watchlist names). Fresh shorts / flips there become exit-or-reduce warnings.
+holdings: []
+
+# Global aliases (merged with built-ins BTC/ETH/XAU/XAG)
+aliases: {}
+
+thresholds:                   # 过线 (pass) rules
+  high: {long_fit: 2.5, long_win: 63, short_fit: 1.0, short_win: 60}   # 6H and above
+  low:  {long_fit: 3.0, long_win: 70, short_fit: 1.5, short_win: 66}   # 2H/3H/4H
+  low_tfs: [2H, 3H, 4H]
+  artifact_fit: 50            # Fit >= 50: "Fit abnormally high, wait for close", never passes
+  no_edge_fit: 1.0            # Fit < 1: no edge
+  max_valid: {3D: 2, 1W: 2, default: 3}   # last valid t-N (3D at t-3 is expired; 1D valid through t-3)
+  entry_tfs: [1W, 3D, 1D]     # long signals on these TFs can produce an "entry" conclusion
+  max_stop_adr: 2.0           # stop farther than 2x ADR22 is refused
+
+digest:
+  timeframes: [1W, 3D, 1D, 12H, 6H, 4H, 3H, 2H]
+  charts: true                # render chart pages (needs the full book PDF, not only _signals)
+  charts_changed_only: true   # first run renders all signal TFs
+  chart_dpi: 110
+  charts_max: 15              # exit warnings first, then higher timeframes
+  market_new: true            # market-wide new passing signals section
+  market_new_max: 30
+  market_new_directions: [long]   # [long] or [long, short]
+  adr22: yahoo                # yahoo | off  (public Yahoo daily bars for stop/ADR22)
+  include_tokens: true        # bare NVDA also matches OKX:NVDAUSDT.P etc.
+  prefer_universes:           # which book wins when a symbol appears in several (newest within the list)
+    US: [SKYY, QQQ, AXTI, UUUU]   # US stocks/ETFs: cash books
+    CAPITALCOM: [XAUUSD]          # gold/FX spot: the XAUUSD book

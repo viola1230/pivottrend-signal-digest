@@ -1,0 +1,7 @@
+telethon==1.46.0
+pyyaml==6.0.4
+pyaes==1.6.1
+rsa==4.9.1
+pyasn1==0.6.5
+# system tools: poppler-utils (pdftotext, pdftoppm)
+#   Debian/Ubuntu: sudo apt-get install poppler-utils   macOS: brew install poppler
