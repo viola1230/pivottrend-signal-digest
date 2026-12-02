@@ -49,6 +49,20 @@ sudo apt-get update && sudo apt-get install -y poppler-utils
 
 ## 安装
 
+### 从 GitHub Release 安装包安装
+
+从 [Releases](https://github.com/viola1230/pivottrend-signal-digest/releases) 下载 `pivottrend-signal-digest-v1.0.0.zip` 和 `SHA256SUMS`，先验证完整性：
+
+```bash
+# macOS
+shasum -a 256 -c SHA256SUMS
+
+# Linux / WSL
+sha256sum -c SHA256SUMS
+```
+
+验证通过后解压，把 `pivottrend-signal-digest` 整个目录复制到对应工具的 skills 目录。安装包不包含凭证、配置、Telegram session、PDF、数据库或生成结果。
+
 ### Codex
 
 ```bash
